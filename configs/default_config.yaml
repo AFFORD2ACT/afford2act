@@ -1,0 +1,97 @@
+data_collection:
+  robot_hostname: 192.168.77.203
+  robot_ip: 192.168.77.22
+  robot_port: 30004
+  control_hz: 100
+  task: hang
+  controller_type: CARTESIAN_DELTA
+  max_delta: 0.1
+  mock: 0
+  camera_width: 1280
+  camera_height: 720
+  camera_fps: 30
+  white_balance: 3800
+  exposure: 125
+  gain: 1
+  output_base_dir: /media/amisha/PortableSSD/capture_outputs/processing_demos
+  task_name: hold
+  save_frequency: 1
+  step_size: 0.005
+tracking_generation:
+  input_root: ''
+  output_root: outputs
+  aff_ckpt: ''
+  cot_ckpt: ''
+  affs:
+  - hold
+  mask_thresh: 0.1
+  dilate: 1
+  initial_anchors: 100
+  max_points: 15
+  pad: 20
+  stride: 8
+  load_size: 112
+  thresh: 0.0
+  out_gif: tracked_online.gif
+merge_csv:
+  base_dir: ''
+training:
+  data_dir: ''
+  num_demos: 40
+  k_points: 19
+  kp_window: 1
+  action_window: 10
+  d_model: 256
+  nhead: 4
+  layers: 3
+  d_ff: 512
+  batch_size: 128
+  epochs: 1000
+  learning_rate: 5.0e-05
+  val_frac: 0.1
+  lambda_entropy: 0.0
+  lambda_tv: 0.0
+  temperature: 1.0
+  mask_percentage: 0.0
+  global_xy_jitter_std: 0.0
+  save_dir: models
+reference_creation:
+  input: ''
+  out_dir: ''
+  aff_ckpt: ''
+  affs:
+  - hold
+  mask_thresh: 0.1
+  dilate: 1
+  initial_anchors: 100
+  max_points: 15
+  pad: 20
+  stride: 8
+  load_size: 112
+  thresh: 0.0
+inference:
+  ref_dir: ''
+  aff_ckpt: ''
+  cot_ckpt: ''
+  bc_ckpt: ''
+  num_anchors: 15
+  gate_to_ref_anchors: false
+  anchor_tol: 20.0
+  affs:
+  - hold
+  mask_thresh: 0.6
+  dilate: 0
+  pad: 20
+  robust: true
+  keep_frac: 0.1
+  width: 1280
+  height: 720
+  control_hz: 10
+  show_attn: false
+  attn_mode: last
+  attn_alpha: 0.55
+  attn_rmin: 5
+  attn_rmax: 18
+  attn_topk: 0
+  out_dir: outputs_infer
+  device: cuda

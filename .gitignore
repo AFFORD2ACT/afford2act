@@ -1,0 +1,72 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+share/python-wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+MANIFEST
+
+# Environment
+# .env
+# .venv
+# env/
+# venv/
+# ENV/
+# env.bak/
+# venv.bak/
+# environment.yml
+# (Note: environment.yml is often kept, but sometimes people want to ignore local ones. 
+# Given the user just created it, I'll keep it out of ignore for now unless they ask.)
+
+# PyCharm / VSCode
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# Jupyter
+.ipynb_checkpoints
+
+# Project specific: Checkpoints and Models
+ckpts/
+vit_checkpoints/
+ooal-models/
+OOAL/ooal-models/
+best_bc_model.pt
+final_bc_model.pt
+*.t7
+*.pth
+
+# Project specific: Outputs and Data
+outputs/
+outputs_infer/
+results/
+*.mp4
+*.gif
+*.csv
+!configs/*.yaml
+!references/**/tracks.csv
+!references/**/ee_coords.csv
+
+# Project specific: Submodules/Replicated repos
+**/.git/
+
+# OS
+.DS_Store
+Thumbs.db

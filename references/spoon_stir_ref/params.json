@@ -1,0 +1,31 @@
+{
+  "source": "/fs/cml-scratch/anukriti/d3fields/dataset/spoon_stir_aug_19/spoon_stir_20250819_142116/1.png",
+  "aff_ckpt": "/fs/cml-scratch/anukriti/OOAL/seen_best",
+  "affordances": [
+    "hold",
+    "stir"
+  ],
+  "mask_thresh": 0.6,
+  "robust": true,
+  "keep_frac": 0.1,
+  "keep_frac_per_aff": {
+    "hold": 0.02,
+    "stir": 0.03
+  },
+  "dilate": 3,
+  "pad": 20,
+  "initial_anchors": 200,
+  "max_points": 200,
+  "dino": {
+    "model_type": "dino_vits8",
+    "layer": 9,
+    "facet": "key",
+    "load_size": 112,
+    "stride": 8,
+    "thresh": 0.05
+  },
+  "image_size": {
+    "H": 720,
+    "W": 1280
+  }
+}

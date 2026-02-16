@@ -1,0 +1,24 @@
+{
+  "source": "brush_tilted/brush_with_20250818_085533/1.png",
+  "aff_ckpt": "ooal-models/seen_best",
+  "affordances": [
+    "brush_with"
+  ],
+  "mask_thresh": 0.3,
+  "dilate": 1,
+  "pad": 20,
+  "initial_anchors": 200,
+  "max_points": 200,
+  "dino": {
+    "model_type": "dino_vits8",
+    "layer": 9,
+    "facet": "key",
+    "load_size": 112,
+    "stride": 8,
+    "thresh": 0.05
+  },
+  "image_size": {
+    "H": 720,
+    "W": 1280
+  }
+}

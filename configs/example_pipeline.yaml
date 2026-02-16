@@ -1,0 +1,171 @@
+# Afford2Act Pipeline Configuration
+# This is an example configuration file showing all available options.
+# Copy this file and customize it for your specific setup.
+
+# ============================================================================
+# Step 1: Data Collection (aruco_teleop.py)
+# ============================================================================
+data_collection:
+  # Robot connection settings
+  robot_hostname: "192.168.77.203"  # Controller PC IP
+  robot_ip: "192.168.77.22"         # UR3e robot IP
+  robot_port: 30004
+  control_hz: 100
+  task: "hang"
+  controller_type: "CARTESIAN_DELTA"
+  max_delta: 0.1
+  mock: 0  # 0 = real robot, 1 = simulation
+  
+  # Camera settings (RealSense)
+  camera_width: 1280
+  camera_height: 720
+  camera_fps: 30
+  white_balance: 3800
+  exposure: 125
+  gain: 1
+  
+  # Output settings
+  output_base_dir: "/media/amisha/PortableSSD/capture_outputs/processing_demos"
+  task_name: "hold"  # Used in output folder naming
+  save_frequency: 1  # Save every Nth frame
+  
+  # Teleoperation control
+  step_size: 0.005
+
+# ============================================================================
+# Step 2: Tracking Generation (data_generation_batch.py)
+# ============================================================================
+tracking_generation:
+  # Input/Output paths
+  input_root: "/media/khuzema/PortableSSD/icra_2025_dino_proj_anukriti/Anukriti_laptop/collected_data/mug"
+  output_root: "outputs"
+  
+  # Model checkpoints
+  aff_ckpt: "/home/khuzema/afford2act/ur_env/OOAL/ooal-models/seen_best"
+  cot_ckpt: "/home/khuzema/afford2act/ur_env/co-tracker/scaled_online.pth"
+  
+  # Affordance settings
+  affs: ["hold"]  # List of affordances to detect
+  mask_thresh: 0.1  # Threshold for affordance mask
+  dilate: 1  # Binary mask dilation iterations
+  
+  # Anchor/point settings
+  initial_anchors: 100  # How many DINO pairs to request
+  max_points: 15  # How many to keep after filtering
+  pad: 20  # Grow ROI by this many pixels
+  
+  # DINO correspondence settings
+  stride: 8  # Smaller = denser matches (e.g., 4 or 2)
+  load_size: 112  # DINO load_size parameter
+  thresh: 0.0  # DINO threshold: lower = more matches
+  
+  # Output
+  out_gif: "tracked_online.gif"
+
+# ============================================================================
+# Step 3: CSV Merging (merge_csv.py)
+# ============================================================================
+merge_csv:
+  # Directory containing demo folders with ee_coords.csv and tracks.csv
+  base_dir: "/media/amisha/PortableSSD/capture_outputs/ball_kick_40_demos"
+
+# ============================================================================
+# Step 4: Model Training (train_bc_ang.py)
+# ============================================================================
+training:
+  # Data settings
+  data_dir: "/media/khuzema/PortableSSD/icra_2025_dino_proj_anukriti/Anukriti_laptop/collected_data/mug"
+  num_demos: 40  # Maximum number of demos to use
+  
+  # Model architecture
+  k_points: 19  # Total keypoints (4 EE + 15 object)
+  kp_window: 1  # Temporal window size
+  action_window: 10  # Action prediction horizon
+  d_model: 256  # Transformer embedding dimension
+  nhead: 4  # Number of attention heads
+  layers: 3  # Number of transformer layers
+  d_ff: 512  # Feedforward dimension
+  
+  # Training hyperparameters
+  batch_size: 128
+  epochs: 1000
+  learning_rate: 0.00005  # 5.0e-5
+  val_frac: 0.1  # Validation split fraction
+  
+  # Regularization and augmentation
+  lambda_entropy: 0.0  # Entropy regularization weight
+  lambda_tv: 0.0  # Temporal smoothness weight
+  temperature: 1.0  # Softmax temperature for attention
+  mask_percentage: 0.0  # Random masking percentage
+  global_xy_jitter_std: 0.0  # XY jitter for data augmentation
+  
+  # Output
+  save_dir: "models"  # Will be prefixed with data_dir name
+
+# ============================================================================
+# Step 5: Reference Creation (make_reference.py)
+# ============================================================================
+reference_creation:
+  # Input/Output
+  input: "/path/to/reference/image_or_folder"  # Reference image file or folder
+  out_dir: "reference_pack"  # Where to save reference pack
+  
+  # Model checkpoint
+  aff_ckpt: "/home/khuzema/afford2act/ur_env/OOAL/ooal-models/seen_best"
+  
+  # Affordance settings (should match tracking_generation)
+  affs: ["hold"]
+  mask_thresh: 0.1
+  dilate: 1
+  
+  # Anchor settings (should match tracking_generation)
+  initial_anchors: 100
+  max_points: 15
+  pad: 20
+  
+  # DINO settings (should match tracking_generation)
+  stride: 8
+  load_size: 112
+  thresh: 0.0
+
+# ============================================================================
+# Step 6: Live Inference (inference_hardware_v2_with_action_window.py)
+# ============================================================================
+inference:
+  # Required paths
+  ref_dir: "reference_pack"  # Directory from make_reference.py
+  aff_ckpt: "/home/khuzema/afford2act/ur_env/OOAL/ooal-models/seen_best"
+  cot_ckpt: "/home/khuzema/afford2act/ur_env/co-tracker/scaled_online.pth"
+  bc_ckpt: "models/best_bc_model.pt"  # From training step
+  
+  # Runtime settings
+  num_anchors: 15  # Object points to keep (≤15)
+  gate_to_ref_anchors: false  # Keep only matches near saved ref anchors
+  anchor_tol: 20.0  # Pixel radius when gating to ref anchors
+  
+  # Affordance settings
+  affs: ["hold"]
+  mask_thresh: 0.6  # Live affordance mask threshold
+  dilate: 0  # Live mask dilation iterations
+  pad: 20  # Live ROI pad
+  
+  # Robust affordance options
+  robust: true  # Use quantile-based thresholding
+  keep_frac: 0.10  # Fraction of top activations to keep
+  
+  # Camera and control
+  width: 1280
+  height: 720
+  control_hz: 10  # Control frequency (Hz)
+  
+  # Attention visualization
+  show_attn: false  # Overlay attention weights on live frame
+  attn_mode: "last"  # "last" or "mean"
+  attn_alpha: 0.55  # Overlay opacity
+  attn_rmin: 5  # Min circle radius
+  attn_rmax: 18  # Max circle radius
+  attn_topk: 0  # Show legend of top-k weights (0 = off)
+  
+  # Output
+  out_dir: "outputs_infer"
+  device: "cuda"  # "cuda" or "cpu"

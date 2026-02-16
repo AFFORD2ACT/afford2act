@@ -1,0 +1,24 @@
+{
+  "source": "pour_aug_12/aug_12/mug_pour_20250812_090511/1.png",
+  "aff_ckpt": "ooal-models/seen_best",
+  "affordances": [
+    "pour"
+  ],
+  "mask_thresh": 0.2,
+  "dilate": 1,
+  "pad": 20,
+  "initial_anchors": 100,
+  "max_points": 15,
+  "dino": {
+    "model_type": "dino_vits8",
+    "layer": 9,
+    "facet": "key",
+    "load_size": 112,
+    "stride": 8,
+    "thresh": 0.0
+  },
+  "image_size": {
+    "H": 720,
+    "W": 1280
+  }
+}

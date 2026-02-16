@@ -1,0 +1,26 @@
+{
+  "source": "/fs/cml-scratch/anukriti/d3fields/dataset/knife_cut/knife_cut_20250818_161529/1.png",
+  "aff_ckpt": "/fs/cml-scratch/anukriti/OOAL/seen_best",
+  "affordances": [
+    "cut_with"
+  ],
+  "mask_thresh": 0.6,
+  "robust": true,
+  "keep_frac": 0.03,
+  "dilate": 3,
+  "pad": 20,
+  "initial_anchors": 200,
+  "max_points": 200,
+  "dino": {
+    "model_type": "dino_vits8",
+    "layer": 9,
+    "facet": "key",
+    "load_size": 112,
+    "stride": 8,
+    "thresh": 0.05
+  },
+  "image_size": {
+    "H": 720,
+    "W": 1280
+  }
+}

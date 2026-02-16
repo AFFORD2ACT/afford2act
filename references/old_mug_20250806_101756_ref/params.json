@@ -1,0 +1,24 @@
+{
+  "source": "/fs/cml-scratch/anukriti/d3fields/aug_6/mug_20250806_101756/1.png",
+  "aff_ckpt": "/fs/cml-scratch/anukriti/OOAL/seen_best",
+  "affordances": [
+    "hold"
+  ],
+  "mask_thresh": 0.1,
+  "dilate": 1,
+  "pad": 20,
+  "initial_anchors": 100,
+  "max_points": 15,
+  "dino": {
+    "model_type": "dino_vits8",
+    "layer": 9,
+    "facet": "key",
+    "load_size": 112,
+    "stride": 8,
+    "thresh": 0.0
+  },
+  "image_size": {
+    "H": 720,
+    "W": 1280
+  }
+}
