@@ -1,151 +1,107 @@
 # Afford2Act Pipeline
 
-A 7-step data collection, training, and inference pipeline for robot manipulation using affordance-based keypoint tracking and behavior cloning.
+A 6-step data collection, training, and inference pipeline for robot manipulation using affordance-based keypoint tracking and behavior cloning.
 
 ## Quick Start
 
-### 1. Setup Configuration
+### 1. Installation
 
-Copy the example config and customize it for your setup:
+Create the conda environment and install dependencies:
 
 ```bash
-cp configs/example_pipeline.yaml configs/my_config.yaml
-# Edit configs/my_config.yaml with your paths and settings
+conda env create -f environment.yml
+conda activate afford2act
 ```
 
-### 2. Run Pipeline
+### 2. Setup Configuration
+
+Copy the default config and customize it for your setup:
 
 ```bash
-# Run full pipeline
+cp configs/default_config.yaml configs/my_config.yaml
+# Edit configs/my_config.yaml with your specific paths and model checkpoints
+```
+
+### 3. Run Pipeline
+
+The `run_pipeline.py` script is the unified interface to the whole repository. It automatically manages dependencies and paths.
+
+```bash
+# Run full pipeline (from step 1 to 6)
 python run_pipeline.py --config configs/my_config.yaml --step all
 
-# Or run individual steps
+# Run specific steps
 python run_pipeline.py --config configs/my_config.yaml --step track
 python run_pipeline.py --config configs/my_config.yaml --step train
 ```
 
 ## Pipeline Steps
 
-The pipeline consists of 7 steps:
+The pipeline consists of 6 core steps:
 
-1. **Data Collection** (`aruco_teleop.py`) - Teleoperate robot to collect demonstration data
-2. **Tracking Generation** (`data_generation_batch.py`) - Generate object tracking from collected images
-3. **CSV Merging** (`merge_csv.py`) - Merge end-effector and object tracking data
-4. **Model Training** (`train_bc_ang.py`) - Train behavior cloning policy
-5. **Reference Creation** (`make_reference.py`) - Create reference pack for inference
-6. **Live Inference** (`inference_hardware_v2_with_action_window.py`) - Run trained policy on robot
+1.  **Data Collection** (`teleop/aruco_teleop.py`) - Teleoperate the robot using an ArUco marker to collect demonstration data.
+2.  **Tracking Generation** (`data_generation/data_generation_batch.py`) - Generate dense keypoint tracking from collected images using CoTracker and DINO.
+3.  **CSV Merging** (`data_generation/merge_csv.py`) - Merge end-effector telemetry and object tracking data into a single training set.
+4.  **Model Training** (`data_generation/train_bc_ang.py`) - Train the Gated Transformer behavior cloning policy.
+5.  **Reference Creation** (`data_generation/make_reference.py`) - Create a "reference pack" (ROI coordinates, anchors) for a specific task.
+6.  **Live Inference** (`inference/inference_hardware_v2_with_action_window.py`) - Run the trained policy live on the hardware.
 
 ## Configuration
 
-All pipeline parameters are configured via YAML files. See `configs/example_pipeline.yaml` for a comprehensive example with documentation.
+All parameters are managed via YAML files in the `configs/` directory.
 
-### Key Configuration Sections
-
-- **data_collection**: Robot connection, camera settings, output paths
-- **tracking_generation**: Model checkpoints, affordance settings, DINO parameters
-- **merge_csv**: Input/output directories
-- **training**: Model architecture, training hyperparameters
-- **reference_creation**: Affordance settings, anchor parameters
-- **inference**: Model checkpoints, control settings, visualization options
-
-### CLI Override
-
-All scripts support both config files AND command-line arguments. CLI arguments override config values:
-
-```bash
-# Use config file
-python data_generation_batch.py --config configs/my_config.yaml
-
-# Override specific parameters
-python data_generation_batch.py --config configs/my_config.yaml --mask_thresh 0.2
-```
-
-## Individual Script Usage
-
-### Data Collection
-```bash
-python aruco_teleop.py
-# Currently requires manual execution - config support coming soon
-```
-
-### Tracking Generation
-```bash
-python data_generation_batch.py \
-  --input_root /path/to/collected/data \
-  --output_root outputs \
-  --aff_ckpt /path/to/affordance/checkpoint \
-  --cot_ckpt /path/to/cotracker/checkpoint
-```
-
-### CSV Merging
-```bash
-python merge_csv.py --base_dir /path/to/demos
-```
-
-### Model Training
-```bash
-python train_bc_ang.py \
-  --dir /path/to/merged/data \
-  --num_demos 40 \
-  --save_dir models
-```
-
-### Reference Creation
-```bash
-python make_reference.py \
-  --input /path/to/reference/image \
-  --out_dir reference_pack \
-  --aff_ckpt /path/to/affordance/checkpoint
-```
-
-### Live Inference
-```bash
-python inference_hardware_v2_with_action_window.py \
-  --ref_dir reference_pack \
-  --aff_ckpt /path/to/affordance/checkpoint \
-  --cot_ckpt /path/to/cotracker/checkpoint \
-  --bc_ckpt models/best_bc_model.pt
-```
-
-## Troubleshooting
-
-### NumPy 2.0 Compatibility
-All scripts have been updated to use `np.ptp()` instead of the deprecated `ndarray.ptp()` method.
-
-### Config Validation
-Validate your config file without running:
-```bash
-python run_pipeline.py --config configs/my_config.yaml --step all --validate-only
-```
-
-### Dry Run
-See what would be executed without actually running:
-```bash
-python run_pipeline.py --config configs/my_config.yaml --step all --dry-run
-```
-
-## Requirements
-
-- Python 3.8+
-- PyTorch
-- OpenCV
-- PyRealSense2
-- CoTracker
-- OOAL (affordance model)
-- UR robot control libraries
+- **data_collection**: Robot IP, camera settings, output paths.
+- **tracking_generation**: Model checkpoints (OOAL, CoTracker), affordance masks.
+- **training**: Transformer parameters (d_model, nhead), batch size, LR.
+- **inference**: BC checkpoint, control frequency, visualization flags.
 
 ## Directory Structure
 
 ```
-ur_env/
-├── configs/
-│   └── example_pipeline.yaml    # Example configuration
-├── config_schema.py              # Configuration validation
-├── run_pipeline.py               # Unified pipeline runner
-├── aruco_teleop.py              # Step 1: Data collection
-├── data_generation_batch.py     # Step 2: Tracking generation
-├── merge_csv.py                 # Step 3: CSV merging
-├── train_bc_ang.py              # Step 4: Model training
-├── make_reference.py            # Step 5: Reference creation
-└── inference_hardware_v2_with_action_window.py  # Step 6: Inference
+afford2act/
+├── configs/             # YAML configuration files
+├── data_generation/     # Offline processing & Training
+│   ├── data_generation_batch.py
+│   ├── merge_csv.py
+│   ├── train_bc_ang.py
+│   └── make_reference.py
+├── inference/           # Real-time robot execution
+│   └── inference_hardware_v2_with_action_window.py
+├── teleop/              # Teleoperation & Robot Control
+│   ├── aruco_teleop.py
+│   └── urtde_controller2.py
+├── OOAL/                # Affordance model submodule
+├── co-tracker/          # CoTracker submodule
+├── config_schema.py     # Configuration validation logic
+├── run_pipeline.py      # Unified entry point
+└── environment.yml      # Conda environment setup
 ```
+
+## Advanced Usage
+
+### Running Scripts Individually
+
+If you need to run a script manually without `run_pipeline.py`, ensure your `PYTHONPATH` includes the root directory and relevant submodules:
+
+```bash
+export PYTHONPATH=$PYTHONPATH:$(pwd):$(pwd)/OOAL:$(pwd)/teleop
+python data_generation/train_bc_ang.py --config configs/my_config.yaml
+```
+
+### Validation & Dry Run
+
+Validate your config file without executing code:
+```bash
+python run_pipeline.py --config configs/my_config.yaml --step all --validate-only
+```
+
+See the exact commands that would be executed:
+```bash
+python run_pipeline.py --config configs/my_config.yaml --step all --dry-run
+```
+
+## Troubleshooting
+
+-   **Path Issues**: Ensure all checkpoint paths in your YAML config are absolute paths or relative to the root directory.
+-   **Submodules**: If submodules (`OOAL`, `co-tracker`) are empty, run `git submodule update --init --recursive`.
+-   **Hardware Connection**: Verify the robot IP in your config matches the hardware's actual IP on the network.
